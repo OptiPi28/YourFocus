@@ -1,0 +1,95 @@
+<Window x:Class="FokusZeit.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:FokusZeit"
+        Title="Your Focus" Height="896" Width="430" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBrush}"
+        Icon="/Assets/app.ico"
+        FontFamily="{StaticResource UiFont}" Foreground="White"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Grid Margin="24,18,24,16">
+    <StackPanel>
+      <Grid>
+        <StackPanel>
+          <TextBlock Text="Your Focus" FontSize="24" FontWeight="Bold"/>
+          <TextBlock Text="Close selected apps during your focus time"
+                     FontSize="12.5" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Button Content="⟳" ToolTip="Refresh app list"
+                Style="{StaticResource ChipBtn}" Width="36" Height="30"
+                HorizontalAlignment="Right" VerticalAlignment="Top"
+                FontSize="15" Click="Refresh_Click"/>
+      </Grid>
+
+      <Grid Width="252" Height="252" Margin="0,14,0,0" HorizontalAlignment="Center">
+        <local:DialControl x:Name="Dial"/>
+        <StackPanel x:Name="MinutesUI" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock x:Name="MinValue" Text="25" FontSize="52" FontWeight="SemiBold"
+                     HorizontalAlignment="Center"/>
+          <TextBlock Text="minutes" FontSize="13" Foreground="{StaticResource MutedBrush}"
+                     HorizontalAlignment="Center" Margin="0,2,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="CountUI" Visibility="Collapsed"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock x:Name="TimeValue" Text="25:00" FontSize="46" FontWeight="SemiBold"
+                     HorizontalAlignment="Center"/>
+          <TextBlock Text="left" FontSize="13" Foreground="{StaticResource MutedBrush}"
+                     HorizontalAlignment="Center" Margin="0,2,0,0"/>
+        </StackPanel>
+      </Grid>
+
+      <UniformGrid Columns="5" Margin="0,14,0,0">
+        <Button x:Name="Chip15" Style="{StaticResource ChipBtn}" Content="15" Click="Chip_Click"/>
+        <Button x:Name="Chip25" Style="{StaticResource ChipBtn}" Content="25" Click="Chip_Click"/>
+        <Button x:Name="Chip45" Style="{StaticResource ChipBtn}" Content="45" Click="Chip_Click"/>
+        <Button x:Name="Chip50" Style="{StaticResource ChipBtn}" Content="50" Click="Chip_Click"/>
+        <Button x:Name="Chip90" Style="{StaticResource ChipBtn}" Content="90" Click="Chip_Click"/>
+      </UniformGrid>
+
+      <Grid Margin="0,18,0,6">
+        <TextBlock Text="Running apps" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="SelHint" HorizontalAlignment="Right"
+                   Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+      </Grid>
+
+      <ListBox x:Name="AppList" SelectionMode="Multiple" MaxHeight="170"
+               Background="Transparent" BorderThickness="0"
+               ItemContainerStyle="{StaticResource TileItem}"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               SelectionChanged="AppList_SelectionChanged">
+        <!-- Custom template: the stock ListBox trigger 'IsEnabled=False ->
+             SystemColors.ControlBrush (WHITE!)' would paint the list
+             background white when focus starts -->
+        <ListBox.Template>
+          <ControlTemplate TargetType="ListBox">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}"
+                            Background="Transparent">
+                <ItemsPresenter/>
+              </ScrollViewer>
+            </Border>
+          </ControlTemplate>
+        </ListBox.Template>
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+      </ListBox>
+
+      <CheckBox x:Name="ReopenToggle" Style="{StaticResource TogglePill}"
+                Content="Reopen apps automatically afterwards" Margin="0,16,0,0"
+                Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
+      <CheckBox x:Name="BlockToggle" Style="{StaticResource TogglePill}"
+                Content="Block restarts during focus" Margin="0,10,0,0"
+                Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
+
+      <Button x:Name="StartButton" Style="{StaticResource StartBtn}"
+              Content="▶  Start focus" Margin="0,18,0,0" Click="StartStop_Click"/>
+      <TextBlock x:Name="StatusLine" Text="" FontSize="12"
+                 Foreground="{StaticResource MutedBrush}"
+                 HorizontalAlignment="Center" Margin="0,12,0,0"/>
+    </StackPanel>
+  </Grid>
+</Window>

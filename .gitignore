@@ -1,0 +1,11 @@
+# build outputs
+*.app/
+release/
+bin/
+obj/
+*.dmg
+*.exe
+*.zip
+
+# macOS noise
+.DS_Store
