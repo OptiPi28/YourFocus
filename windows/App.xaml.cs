@@ -18,7 +18,7 @@ namespace FokusZeit
             Self = this;
 
             var args = Environment.GetCommandLineArgs().Skip(1).ToList();
-            if (args.Contains("--test") || args.Contains("--engine")) { TestHarness.Run(args); Shutdown(); return; }
+            if (args.Contains("--test") || args.Contains("--engine") || args.Contains("--enginet")) { TestHarness.Run(args); Shutdown(); return; }
 
             var win = new MainWindow();
 

@@ -18,6 +18,7 @@ namespace FokusZeit
         {
             AllocConsole();
             if (args.Contains("--engine")) { EngineTest(args); return; }
+            if (args.Contains("--enginet")) { EngineTimeoutTest(args); return; }
             int i = args.IndexOf("--test");
             string name = i + 1 < args.Count ? args[i + 1] : "notepad";
             int sec = i + 2 < args.Count && int.TryParse(args[i + 2], out var s) ? s : 6;
@@ -173,6 +174,57 @@ namespace FokusZeit
             Log(closed && back && (block ? exit == 0 : true) ? "ENGINE PASS" : "ENGINE FAIL");
             Environment.ExitCode = closed && back && exit == 0 ? 0 : 1;
             Log("ENGINE DONE");
+        }
+
+        /// <summary>Timeout-Pfad: 1 Minute echte Fokuszeit, Watchdog muss automatisch
+        /// beenden + reopenen. Dispatcher per PushFrame pumpen, damit der
+        /// DispatcherTimer-Watchdog während des Tests feuert.</summary>
+        static void EngineTimeoutTest(List<string> args)
+        {
+            int i = args.IndexOf("--enginet");
+            string name = i + 1 < args.Count ? args[i + 1] : "charmap";
+            Log($"ENGINET target='{name}' (Timeout-Pfad, ~65 s)");
+
+            var procs = Process.GetProcessesByName(name);
+            if (procs.Length == 0)
+            {
+                try { Process.Start(name + ".exe"); Thread.Sleep(1200); procs = Process.GetProcessesByName(name); }
+                catch (Exception ex) { Log("start failed: " + ex.Message); }
+            }
+            if (procs.Length == 0) { Log("FAIL: Ziel läuft nicht"); Environment.ExitCode = 1; return; }
+
+            string path = "";
+            foreach (var p in procs) { try { path = p.MainModule!.FileName!; } catch { } p.Dispose(); }
+            if (string.IsNullOrEmpty(path)) { Log("FAIL: Pfad unbekannt"); Environment.ExitCode = 1; return; }
+
+            var ta = new TrackedApp { Name = name, ExePath = path, Selected = true };
+            var eng = new FocusEngine();
+            string? reason = null;
+            eng.Finished += r => reason = r;
+            eng.Start(1, new[] { ta }, false, true); // 1 Minute, ohne Block-Modus
+            Log("gestartet; warte auf automatischen Timeout ...");
+
+            var frame = new System.Windows.Threading.DispatcherFrame();
+            var start = DateTime.Now;
+            var poll = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            poll.Tick += (_, __) =>
+            {
+                if (reason != null || (DateTime.Now - start).TotalSeconds > 90) { poll.Stop(); frame.Continue = false; }
+            };
+            poll.Start();
+            System.Windows.Threading.Dispatcher.PushFrame(frame);
+
+            Log("reason=" + (reason ?? "NULL"));
+            bool timedOut = reason == "timeout";
+            if (!timedOut) Log("FAIL: Timeout hat den Fokus nicht beendet");
+
+            Thread.Sleep(2500); // Reopen abwarten
+            bool back = FocusEngine.AnyRunning(path);
+            Log(back ? "reopen: Ziel läuft wieder (automatisch)" : "FAIL: reopen nach Timeout unterblieben");
+
+            Log(timedOut && back ? "ENGINET PASS" : "ENGINET FAIL");
+            Environment.ExitCode = timedOut && back ? 0 : 1;
+            Log("ENGINET DONE");
         }
 
         static bool WaitExit(Process p, int ms)

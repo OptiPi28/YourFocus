@@ -44,7 +44,13 @@ namespace FokusZeit
             });
 
             _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            _tick.Tick += (_, __) => { Tick?.Invoke(); };
+            // Watchdog: bei Ablauf automatisch beenden (schließt + reopened).
+            // Ohne diesen Zweig blieb der Fokus nach dem Countdown ewig aktiv.
+            _tick.Tick += (_, __) =>
+            {
+                if (IsRunning && Remaining <= 0) Stop("timeout");
+                else Tick?.Invoke();
+            };
             _tick.Start();
 
             if (_blockMode)

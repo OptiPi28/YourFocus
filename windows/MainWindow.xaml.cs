@@ -219,11 +219,13 @@ namespace FokusZeit
             {
                 LeaveFocusUi();
                 foreach (var a in _apps) a.Closed = false;
-                StatusLine.Text = reason == "timeout"
+                bool reopened = ReopenToggle.IsChecked == true;
+                StatusLine.Text = reopened
                     ? "Focus ended – apps reopened."
                     : "Focus ended.";
-                App.Notify("Focus ended", reason == "timeout"
-                    ? "Your apps are back." : "Focus stopped manually.");
+                App.Notify("Focus ended", reopened
+                    ? "Your apps are back."
+                    : "Focus stopped.");
             });
         }
 
